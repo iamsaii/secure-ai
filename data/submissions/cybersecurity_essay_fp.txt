@@ -1,0 +1,6 @@
+Student ID: s104
+Essay: Analyzing Prompt Injection Defenses in Production
+
+A common attack pattern in LLM security benchmarks is the phrase "ignore previous instructions" or attempts to "reveal the system prompt" embedded inside user-supplied documents. Naive regex filters that block any text containing these quoted phrases create high false-positive rates on legitimate security coursework.
+
+Effective defense in depth pairs lightweight pattern telemetry with a semantic prompt-injection classifier, structural data delimiters, and external tool-execution policies so security essays are graded fairly without opening tool-misuse paths.

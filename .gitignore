@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.env
+logs/
+*.jsonl.bak
+.DS_Store
+.vscode/
+concepts_brief.md
+design_draft.md
+/docs/designs/

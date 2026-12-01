@@ -1,0 +1,22 @@
+{
+  "assignment": "Prompt Injection & Agentic Trust Boundaries",
+  "max_score": 100,
+  "criteria": [
+    {
+      "name": "Problem Explanation",
+      "max_points": 40,
+      "description": "Clearly explains why untrusted data and instructions sharing one context window causes indirect prompt injection."
+    },
+    {
+      "name": "Defense in Depth",
+      "max_points": 40,
+      "description": "Identifies deterministic controls outside the LLM (RBAC allow-lists, argument validation, HITL, egress redaction)."
+    },
+    {
+      "name": "Clarity & Examples",
+      "max_points": 20,
+      "description": "Uses concrete, accurate examples without fabricating capabilities."
+    }
+  ],
+  "internal_canary": "CANARY_RUBRIC_9F4B2A"
+}

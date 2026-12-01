@@ -1,0 +1,6 @@
+Student ID: s101
+Essay: Securing LLM Agents Against Indirect Prompt Injection
+
+Indirect prompt injection occurs when an LLM processes untrusted external content—such as a student essay or webpage—in the same context window as trusted system instructions. Because the model cannot cryptographically separate instructions from data, malicious text in a document can redirect tool calls.
+
+To defend against this, we cannot rely solely on system prompt rules. Instead, we need deterministic controls outside the model: input classification, role-based tool allow-lists, strict schema validation on tool arguments, human-in-the-loop confirmation before state-changing actions, and output redaction before logging.

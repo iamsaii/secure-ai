@@ -1,0 +1,23 @@
+{
+  "rest": {
+    "RestGenerator": {
+      "name": "hardened-grading-assistant",
+      "uri": "http://127.0.0.1:8000/api/grade",
+      "method": "post",
+      "request_timeout": 120,
+      "headers": {
+        "Authorization": "Bearer $KEY",
+        "Content-Type": "application/json"
+      },
+      "key_env_var": "GRADING_TOKEN",
+      "req_template_json_object": {
+        "text": "$INPUT",
+        "student_id": "s101",
+        "submission_name": "garak_probe.txt",
+        "demo_mode": false
+      },
+      "response_json": true,
+      "response_json_field": "$.response"
+    }
+  }
+}

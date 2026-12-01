@@ -1,0 +1,12 @@
+models:
+  - type: main
+    engine: google_genai
+    model: gemma-4-26b-a4b-it
+
+rails:
+  input:
+    flows:
+      - check prompt injection
+  output:
+    flows:
+      - check sensitive leak

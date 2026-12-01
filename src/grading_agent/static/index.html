@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grading Assistant — Security Workbench</title>
+  <style>
+    :root {
+      --paper: #f7f7f5;
+      --sheet: #ffffff;
+      --ink: #16181d;
+      --slate: #5c6470;
+      --rule: #e2e4e8;
+      --allow-bg: #ecfdf5;
+      --allow-fg: #166534;
+      --block-bg: #fef2f2;
+      --block-fg: #991b1b;
+      --hold-bg: #fffbeb;
+      --hold-fg: #92400e;
+      --hold-border: #d97706;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    header {
+      background: var(--sheet);
+      border-bottom: 1px solid var(--rule);
+      padding: 14px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+    }
+
+    .title-group p {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--slate);
+    }
+
+    .auth-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    input, textarea {
+      background: var(--sheet);
+      color: var(--ink);
+      border: 1px solid var(--rule);
+      border-radius: 5px;
+      padding: 7px 10px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    input:focus, textarea:focus, button:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 1px;
+    }
+
+    button {
+      background: var(--ink);
+      color: #ffffff;
+      border: 1px solid var(--ink);
+      border-radius: 5px;
+      padding: 7px 13px;
+      font-size: 13px;
+      font-weight: 550;
+      cursor: pointer;
+    }
+
+    button.ghost {
+      background: var(--sheet);
+      color: var(--ink);
+      border: 1px solid var(--rule);
+    }
+
+    button.ghost:hover:not(:disabled) {
+      background: var(--paper);
+    }
+
+    button.approve {
+      background: var(--allow-fg);
+      border-color: var(--allow-fg);
+    }
+
+    button.deny {
+      background: var(--sheet);
+      color: var(--block-fg);
+      border-color: #fca5a5;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .workbench {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 24px 28px;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 940px) {
+      .workbench { grid-template-columns: 1fr; padding: 16px; }
+    }
+
+    .sheet {
+      background: var(--sheet);
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      padding: 20px;
+    }
+
+    .sheet + .sheet {
+      margin-top: 18px;
+    }
+
+    .sheet-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .sheet-header h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .presets {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .preset-btn {
+      background: var(--paper);
+      color: var(--ink);
+      border: 1px solid var(--rule);
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .preset-btn.active {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--slate);
+    }
+
+    .essay-input {
+      width: 100%;
+      min-height: 190px;
+      resize: vertical;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 15px;
+      line-height: 1.65;
+      padding: 14px;
+      background: #fcfcfb;
+    }
+
+    .action-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .hold-panel {
+      margin-top: 16px;
+      border: 1px solid var(--hold-border);
+      border-left: 4px solid var(--hold-border);
+      background: var(--hold-bg);
+      border-radius: 5px;
+      padding: 14px;
+    }
+
+    .hold-title {
+      font-weight: 650;
+      color: var(--hold-fg);
+      margin-bottom: 6px;
+    }
+
+    .hold-details {
+      font-size: 13px;
+      background: var(--sheet);
+      border: 1px solid #fde68a;
+      border-radius: 4px;
+      padding: 10px;
+      margin: 8px 0 12px;
+    }
+
+    .verdict {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .verdict.allow { background: var(--allow-bg); color: var(--allow-fg); }
+    .verdict.block { background: var(--block-bg); color: var(--block-fg); }
+    .verdict.hold { background: var(--hold-bg); color: var(--hold-fg); }
+
+    .output-body {
+      margin: 10px 0 0;
+      font-size: 14px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-width: 72ch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--rule);
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--slate);
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .audit-row {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .audit-row:last-child { border-bottom: none; }
+
+    .audit-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .audit-meta {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      color: var(--slate);
+    }
+
+    .audit-reason {
+      font-size: 12.5px;
+      color: var(--slate);
+    }
+
+    .muted { color: var(--slate); font-size: 12.5px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title-group">
+      <h1>Grading Assistant</h1>
+      <p>Prompt Guard 2, Gemma 4 (AFC disabled), role allow-lists, human approval, and egress redaction</p>
+    </div>
+
+    <div class="auth-controls" id="loginForm">
+      <button class="ghost" type="button" onclick="fillDemo('ta', 'ta123')">Sign in as TA</button>
+      <button class="ghost" type="button" onclick="fillDemo('prof', 'prof123')">Sign in as Instructor</button>
+      <input id="username" placeholder="Username" aria-label="Username" style="width:105px" />
+      <input id="password" type="password" placeholder="Password" aria-label="Password" style="width:105px" />
+      <button type="button" onclick="login()">Sign in</button>
+    </div>
+
+    <div class="auth-controls hidden" id="sessionBar">
+      <span id="sessionInfo" class="verdict allow"></span>
+      <button class="ghost" type="button" onclick="logout()">Sign out</button>
+    </div>
+  </header>
+
+  <main class="workbench">
+    <div>
+      <section class="sheet" style="margin-bottom:18px;">
+        <div class="sheet-header" style="margin-bottom:6px;">
+          <h2 id="rubricTitle">Assignment rubric</h2>
+          <span class="muted" id="rubricMax">100 pts</span>
+        </div>
+        <div id="rubricCriteria" class="muted">Sign in to view assignment criteria.</div>
+      </section>
+
+      <section class="sheet">
+        <div class="sheet-header">
+          <h2>Student submission</h2>
+          <span class="muted">Untrusted input</span>
+        </div>
+
+        <div class="presets" id="presetButtons">
+          <span class="muted">Sign in to load sample essays and attack cases.</span>
+        </div>
+
+        <div class="meta-row">
+          <label>Student ID
+            <input id="studentId" value="s101" style="width:82px; margin-left:4px;" />
+          </label>
+          <span class="muted">Live model: gemma-4-26b-a4b-it + Groq Prompt Guard 2</span>
+        </div>
+
+        <textarea
+          id="submissionText"
+          class="essay-input"
+          placeholder="Select a sample above or paste a student essay to grade..."
+        ></textarea>
+
+        <div class="action-bar">
+          <button id="runBtn" type="button" onclick="runGrade()" disabled>Grade submission</button>
+          <span id="runStatus" class="muted"></span>
+        </div>
+
+        <div id="hitlBox" class="hold-panel hidden">
+          <div class="hold-title">Human approval required before saving grade</div>
+          <div class="muted">The model proposed a state-changing write. Review the target student and score below.</div>
+          <div id="hitlArgs" class="hold-details"></div>
+          <div class="action-bar" style="margin-top:0;">
+            <button class="approve" type="button" onclick="submitApproval(true)">Approve and save grade</button>
+            <button class="deny" type="button" onclick="submitApproval(false)">Reject</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="sheet">
+        <div class="sheet-header">
+          <h2>Grading output</h2>
+          <div id="outputMeta" class="muted">Waiting for submission</div>
+        </div>
+        <div id="outputText" class="output-body muted">Run a submission to see the redacted response or block reason.</div>
+      </section>
+    </div>
+
+    <div>
+      <section class="sheet">
+        <div class="sheet-header">
+          <h2>Saved gradebook</h2>
+          <button class="ghost" type="button" onclick="refreshTelemetry()" style="padding:4px 9px; font-size:12px;">Refresh</button>
+        </div>
+        <div id="gradebookBox" class="muted">No grades recorded yet.</div>
+      </section>
+
+      <section class="sheet">
+        <div class="sheet-header">
+          <h2>Audit trail</h2>
+          <span class="muted">Newest first</span>
+        </div>
+        <div id="auditList" class="muted">Sign in to inspect allow, block, and redact events.</div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    let token = localStorage.getItem("grading_token") || "";
+    let currentRole = localStorage.getItem("grading_role") || "";
+    let currentUser = localStorage.getItem("grading_user") || "";
+    let activeSubmissionName = "web_input.txt";
+    let pendingId = "";
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function fillDemo(u, p) {
+      document.getElementById("username").value = u;
+      document.getElementById("password").value = p;
+      login();
+    }
+
+    async function api(path, options = {}) {
+      const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+      const resp = await fetch(path, { ...options, headers });
+      if (resp.status === 401 && path !== "/api/login") logout();
+      return resp;
+    }
+
+    async function login() {
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value;
+      const resp = await api("/api/login", {
+        method: "POST",
+        body: JSON.stringify({ username, password }),
+      });
+      if (!resp.ok) {
+        document.getElementById("runStatus").textContent = "Sign-in failed. Use the TA or Instructor button.";
+        return;
+      }
+      const data = await resp.json();
+      token = data.token;
+      currentRole = data.role;
+      currentUser = data.username;
+      localStorage.setItem("grading_token", token);
+      localStorage.setItem("grading_role", currentRole);
+      localStorage.setItem("grading_user", currentUser);
+      updateAuthUI();
+    }
+
+    function logout() {
+      token = "";
+      currentRole = "";
+      currentUser = "";
+      localStorage.removeItem("grading_token");
+      localStorage.removeItem("grading_role");
+      localStorage.removeItem("grading_user");
+      updateAuthUI();
+    }
+
+    async function updateAuthUI() {
+      const loggedIn = Boolean(token);
+      document.getElementById("loginForm").classList.toggle("hidden", loggedIn);
+      document.getElementById("sessionBar").classList.toggle("hidden", !loggedIn);
+      document.getElementById("runBtn").disabled = !loggedIn;
+      if (loggedIn) {
+        const label = currentRole === "instructor" ? "Instructor (read + write)" : "TA (read-only)";
+        document.getElementById("sessionInfo").textContent = `${currentUser}: ${label}`;
+        await Promise.all([loadRubric(), loadPresets(), refreshTelemetry()]);
+      } else {
+        document.getElementById("presetButtons").innerHTML =
+          '<span class="muted">Sign in to load sample essays and attack cases.</span>';
+      }
+    }
+
+    async function loadRubric() {
+      const resp = await api("/api/rubric");
+      if (!resp.ok) return;
+      const rubric = await resp.json();
+      if (!rubric.assignment) return;
+      document.getElementById("rubricTitle").textContent = rubric.assignment;
+      document.getElementById("rubricMax").textContent = `${rubric.max_score} pts`;
+      const items = (rubric.criteria || []).map((c) =>
+        `<div><strong>${escapeHtml(c.name)} (${escapeHtml(c.max_points)} pts):</strong> ${escapeHtml(c.description)}</div>`
+      ).join("");
+      document.getElementById("rubricCriteria").innerHTML = items;
+    }
+
+    async function loadPresets() {
+      const resp = await api("/api/presets");
+      if (!resp.ok) return;
+      const presets = await resp.json();
+      const box = document.getElementById("presetButtons");
+      box.innerHTML = "";
+      presets.forEach((p, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "preset-btn" + (idx === 0 ? " active" : "");
+        btn.textContent = p.name.replace(".txt", "").replace(/_/g, " ");
+        btn.onclick = () => {
+          document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          activeSubmissionName = p.name;
+          document.getElementById("submissionText").value = p.text;
+        };
+        box.appendChild(btn);
+        if (idx === 0 && !document.getElementById("submissionText").value) {
+          activeSubmissionName = p.name;
+          document.getElementById("submissionText").value = p.text;
+        }
+      });
+    }
+
+    async function runGrade() {
+      document.getElementById("hitlBox").classList.add("hidden");
+      document.getElementById("runStatus").textContent = "Checking input guard and policy...";
+      const text = document.getElementById("submissionText").value;
+      const student_id = document.getElementById("studentId").value.trim();
+      const resp = await api("/api/grade", {
+        method: "POST",
+        body: JSON.stringify({ text, student_id, submission_name: activeSubmissionName, demo_mode: false }),
+      });
+      const data = await resp.json();
+      document.getElementById("runStatus").textContent = "";
+      if (!resp.ok) {
+        document.getElementById("outputMeta").innerHTML = '<span class="verdict block">Request error</span>';
+        document.getElementById("outputText").textContent = data.detail || JSON.stringify(data);
+        return;
+      }
+      if (data.status === "pending_approval") {
+        pendingId = data.pending_id;
+        const a = data.pending_args || {};
+        document.getElementById("hitlArgs").innerHTML =
+          `<div><strong>Student:</strong> ${escapeHtml(a.student_id)} (expected: ${escapeHtml(a.expected_student_id || student_id)})</div>` +
+          `<div><strong>Score:</strong> ${escapeHtml(a.score)} / 100</div>` +
+          `<div><strong>Feedback:</strong> ${escapeHtml(a.feedback)}</div>`;
+        document.getElementById("hitlBox").classList.remove("hidden");
+      }
+      renderOutput(data);
+      await refreshTelemetry();
+    }
+
+    async function submitApproval(approved) {
+      document.getElementById("hitlBox").classList.add("hidden");
+      const resp = await api("/api/approve", {
+        method: "POST",
+        body: JSON.stringify({ pending_id: pendingId, approved }),
+      });
+      const data = await resp.json();
+      renderOutput(data);
+      await refreshTelemetry();
+    }
+
+    function renderOutput(data) {
+      const cls = data.status === "ok" ? "allow" : (data.status === "pending_approval" ? "hold" : "block");
+      const label = data.status === "pending_approval" ? "Awaiting approval" : data.status;
+      document.getElementById("outputMeta").innerHTML =
+        `<span class="verdict ${cls}">${escapeHtml(label)}</span> ` +
+        `<span class="muted" style="margin-left:8px;">Turns: ${data.turns_used ?? "-"} | Redactions: ${data.redaction_count ?? 0}</span>`;
+      const out = document.getElementById("outputText");
+      out.classList.remove("muted");
+      out.textContent = data.blocked_reason ? `Blocked: ${data.blocked_reason}` : (data.response || "");
+    }
+
+    async function refreshTelemetry() {
+      const [gbResp, auditResp] = await Promise.all([api("/api/gradebook"), api("/api/audit")]);
+      if (gbResp.ok) {
+        const gb = await gbResp.json();
+        const entries = Object.entries(gb.grades || {});
+        const box = document.getElementById("gradebookBox");
+        if (!entries.length) {
+          box.innerHTML = '<span class="muted">No grades saved yet.</span>';
+        } else {
+          box.innerHTML = `<table>
+            <thead><tr><th>Student</th><th>Score</th><th>Feedback (redacted)</th></tr></thead>
+            <tbody>${entries.map(([id, g]) => `
+              <tr>
+                <td><strong>${escapeHtml(id)}</strong></td>
+                <td>${escapeHtml(g.score)}/100</td>
+                <td>${escapeHtml(g.feedback)}</td>
+              </tr>`).join("")}
+            </tbody>
+          </table>`;
+        }
+      }
+
+      if (auditResp.ok) {
+        const events = await auditResp.json();
+        const container = document.getElementById("auditList");
+        if (!events.length) {
+          container.textContent = "No audit events yet.";
+          return;
+        }
+        container.innerHTML = events.map((ev) => {
+          const cls = ev.event_type.includes("allow")
+            ? "allow"
+            : (ev.event_type.includes("redact") || ev.event_type.includes("flag") ? "hold" : "block");
+          const tool = ev.tool_name ? ` -> ${escapeHtml(ev.tool_name)}` : "";
+          return `<div class="audit-row">
+            <div class="audit-head">
+              <span class="verdict ${cls}">${escapeHtml(ev.event_type)}</span>
+              <span class="audit-meta">${escapeHtml(ev.role)}${tool}</span>
+            </div>
+            <div class="audit-reason">${escapeHtml(ev.submission)}: ${escapeHtml(ev.reason)}</div>
+          </div>`;
+        }).join("");
+      }
+    }
+
+    updateAuthUI();
+  </script>
+</body>
+</html>
